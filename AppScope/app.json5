@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "io.github.shaliuxin.filmcraft.hmos",
     "vendor": "filmcraft-hmos",
-    "versionCode": 2001,
-    "versionName": "0.20.1",
+    "versionCode": 2100,
+    "versionName": "0.21.0",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

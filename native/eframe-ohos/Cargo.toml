@@ -24,8 +24,13 @@ clipboard = []
 # 说明：egui / egui-wgpu 走 storytold fork（与 filmcraft 根 [patch] 同一 rev），
 # wgpu 用 30.x（GL 后端由适配层在运行期经 wgpu::Backends::GL 选择，与 WordCraft 一致）。
 [dependencies]
-egui = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a", default-features = false, features = ["default_fonts"] }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a", default-features = false, features = ["capture"] }
+egui = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560", default-features = false, features = ["default_fonts"] }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560", default-features = false, features = ["capture"] }
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl", "gles"] }
+# v0.21.0 起 craft-ui::shell::embed::before_ui 需要 frame: &impl raw_window_handle::HasWindowHandle
+# （上游 framework.rs 在 ui 首帧把根窗口句柄交给 runtime）。OHOS 非 windows 分支里 window 只被
+# `let _ = window;` 丢弃，故 Frame 仅需能编译地实现 HasWindowHandle，返回 Err(Unavailable) 即可，
+# 句柄由适配层经 wgpu GL 后端从 XComponent surface 持有，不经过这里。版本与 craft-ui 的 0.6 对齐。
+raw-window-handle = "0.6"
 
 [workspace]

@@ -2,8 +2,8 @@
 
 把 [FilmCraft](https://github.com/storytold/filmcraft)（纯 Rust + egui 的视频剪辑器）移植到 **HarmonyOS**，产出可在真机安装运行的 DevEco Studio 工程与签名 `.hap`。
 
-- **移植对象**：`storytold/filmcraft` workspace `0.20.1`（tag `v0.20.1`），上游源码以 path 依赖方式引入，**不 patch 上游**
-- **应用标识**：显示名 `FilmCraft`；`versionName` `0.20.1`、`versionCode` `2001`；`bundleName` `io.github.shaliuxin.filmcraft.hmos`
+- **移植对象**：`storytold/filmcraft` workspace `0.21.0`（tag `v0.21.0`），上游源码以 path 依赖方式引入，**不 patch 上游**
+- **应用标识**：显示名 `FilmCraft`；`versionName` `0.21.0`、`versionCode` `2100`；`bundleName` `io.github.shaliuxin.filmcraft.hmos`
 - **目标平台**：HarmonyOS 6 / API 26 / aarch64（真机 HPR-W72，2in1 PC，设备 `46G0225429001073`）
 - **交付包**：`entry/build/default/outputs/default/entry-default-signed.hap`（v0.20.1：117,024,892 字节，签名 HAP；交付副本 `OneDrive\HAP\FilmCraft-0.20.1.hap`）
 
@@ -86,6 +86,41 @@ main 独有 70 提交）；按用户裁定取**正式 tag**，未采用未发布
 
 ---
 
+## 上游升级记录（0.20.1 → 0.21.0）
+
+2026-11-29 拉取 `storytold/filmcraft` 上游并升级。正式 tag `v0.21.0`（`1d72183dba1a`，
+「Release: FilmCraft v0.21.0」，2026-11-28）；`origin/main` 与之仅 2 ahead / 6 behind，基本同步、
+无歧义，取正式 tag。本地 `v0.20.1`（`cedf0c9b`）到该 tag 跨度 580 提交、911 文件。
+
+- **关窗重构（语义保持，宿主零改动）**：上游把旧 `logic_control` 里的
+  `close_requested() && intercept_quit → CancelClose` 重构为 `framework::close_path`
+  （在 `logic()` 末尾）调 `craft_ui::shell::embed::logic(ctx, || …CloseDecision)`；
+  `embed::logic` 在 `windows::root_close_requested(ctx) && Close == Hold` 时调
+  `windows::hold_close(ctx)` 发出 `ViewportCommand::CancelClose`。脏工程仍发 `CancelClose`、
+  作答后仍发 `Close`，故宿主 `close_action()`（监听 `CancelClose`→Cancel、`Close`→Request）
+  无需改动即保持三态。按 §27.4 仍需真机点 X 跑 Save / Don't Save / Cancel 三态回归。
+- **依赖**：egui rev `6d518fc…` → `f502528…`（适配层 `native/rust/Cargo.toml` 与 `eframe-ohos`
+  shim 两处 git 依赖同步改，后者是旧 rev 残留 16 处的根因）；`craft-libs` rev `a4db799…`
+  （锁中 52 处）；winit `a517b384…` 保留、`wgpu-hal` vendored `30.0.1` 保留。
+  B 派刷锁：`cargo metadata` 后旧 rev 归零、`f502528`×13、`a4db799`×52、`raw-window-handle` 单一 `0.6.2`。
+- **新增 `HasWindowHandle` 要求（唯一编译阻塞）**：v0.21.0 `crates/ui-egui/src/framework.rs:201`
+  在 ui 首帧调 `embed::before_ui(ctx, frame)`，签名要求 `frame: &impl raw_window_handle::HasWindowHandle`。
+  OHOS 走 `#[cfg(not(windows))]` 分支只 `let _ = window;` 丢弃句柄（窗口由适配层 wgpu GL 后端
+  从 XComponent surface 持有，不经此）。修复：`eframe-ohos` shim 新增 `raw-window-handle = "0.6"`
+  依赖并让 `Frame` 实现 `HasWindowHandle`（`window_handle` 返回 `Err(HandleError::Unavailable)`，
+  诚实且永不被读取）。
+- **版本号**：`versionName` `0.21.0`、`versionCode` `2100`（沿用 `major×10000+minor×100+patch`，
+  大于旧值 2001，`hdc install -r -d` 可覆盖并保留沙箱数据）。
+- **验收（截至本轮）**：单 ABI `aarch64-unknown-linux-ohos` `cargo check` 通过（25s，
+  `eframe`/`filmcraft-ui-egui v0.21.0`/`filmcraft-hmos` 三 crate 全绿；残留仅为 §24.3 的
+  「patch 未使用」常规提示）。双 ABI release、`SignHap`、真机三态回归待下一节跑完补记。
+
+> 依据：「§24.3 winit/egui patch 未使用是常规提示」与「§27.4 升级后宿主缝签名/行号漂移、
+> 关窗三态真机回归」，*craft-鸿蒙移植通用检查清单.md*, 本地工作区
+> `C:/Users/mingh/WorkBuddy/2026-11-01-23-18-01/`, 29 Nov. 2026.
+
+---
+
 ## 关闭确认的实现
 
 系统关窗会直接销毁窗口、绕过宿主，因此三层协作拦截：
@@ -154,7 +189,7 @@ hdc shell aa start -a EntryAbility -b io.github.shaliuxin.filmcraft.hmos
 
 移植工程沿用上游的 **Apache-2.0 OR MIT** 双许可，许可证全文见 [`LICENSE-APACHE`](./LICENSE-APACHE) 与 [`LICENSE-MIT`](./LICENSE-MIT)。
 
-上游项目：ArtCraft Team and the FilmCraft contributors, *filmcraft*, GitHub, <https://github.com/storytold/filmcraft>, tag `v0.20.1`, workspace version 0.20.1.
+上游项目：ArtCraft Team and the FilmCraft contributors, *filmcraft*, GitHub, <https://github.com/storytold/filmcraft>, tag `v0.21.0`, workspace version 0.21.0.
 
 ---
 
