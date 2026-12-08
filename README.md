@@ -140,7 +140,10 @@ main，不构成 §24.1 的同号分叉，按清单默认取最新正式版 tag�
   大于旧值 2100，`hdc install -r -d` 可覆盖并保留沙箱数据）。
 - **验收**：锁刷新后旧 egui rev `6d518fc` 归零、`f502528`×13、`a4db799`×52、
   `raw-window-handle` 单一 `0.6.2`；单 ABI check 全绿（`filmcraft-hmos v0.21.1`）。
-  双 ABI release、`assembleHap`、真机回归结果待补记。
+  双 ABI release 通过：aarch64 `.a` 155,231,176 B（machine 183）、x86_64 163,056,286 B（machine 62）；
+  `assembleHap` BUILD SUCCESSFUL（SignHap 执行）：未签名 144,177,863 B、
+  已签名 `entry-default-signed.hap` 145,400,921 B（MD5 `ba351cf9d68a93c04a054fb96941f61d`，
+  交付副本 `OneDrive\HAP\FilmCraft-0.21.1.hap`）；`verify_native.py` 通过。真机回归待人工验收。
 
 > 依据：「§23.1/§24.1 最新版本判定三查」「§24.2 rev 变→先改适配层再刷锁」，
 > *craft-鸿蒙移植通用检查清单.md*, 本地工作区 `C:/Users/mingh/WorkBuddy/2026-11-01-23-18-01/`,
