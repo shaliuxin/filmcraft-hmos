@@ -2,8 +2,8 @@
 
 把 [FilmCraft](https://github.com/storytold/filmcraft)（纯 Rust + egui 的视频剪辑器）移植到 **HarmonyOS**，产出可在真机安装运行的 DevEco Studio 工程与签名 `.hap`。
 
-- **移植对象**：`storytold/filmcraft` workspace `0.21.0`（tag `v0.21.0`），上游源码以 path 依赖方式引入，**不 patch 上游**
-- **应用标识**：显示名 `FilmCraft`；`versionName` `0.21.0`、`versionCode` `2100`；`bundleName` `io.github.shaliuxin.filmcraft.hmos`
+- **移植对象**：`storytold/filmcraft` workspace `0.21.1`（tag `v0.21.1`），上游源码以 path 依赖方式引入，**不 patch 上游**
+- **应用标识**：显示名 `FilmCraft`；`versionName` `0.21.1`、`versionCode` `2101`；`bundleName` `io.github.shaliuxin.filmcraft.hmos`
 - **目标平台**：HarmonyOS 6 / API 26 / aarch64（真机 HPR-W72，2in1 PC，设备 `46G0225429001073`）
 - **交付包**：`entry/build/default/outputs/default/entry-default-signed.hap`（v0.20.1：117,024,892 字节，签名 HAP；交付副本 `OneDrive\HAP\FilmCraft-0.20.1.hap`）
 
@@ -118,6 +118,33 @@ main 独有 70 提交）；按用户裁定取**正式 tag**，未采用未发布
 > 依据：「§24.3 winit/egui patch 未使用是常规提示」与「§27.4 升级后宿主缝签名/行号漂移、
 > 关窗三态真机回归」，*craft-鸿蒙移植通用检查清单.md*, 本地工作区
 > `C:/Users/mingh/WorkBuddy/2026-11-01-23-18-01/`, 29 Nov. 2026.
+
+---
+
+## 上游升级记录（0.21.0 → 0.21.1）
+
+2026-12-08 拉取 `storytold/filmcraft` 上游并升级。正式 tag `v0.21.1`（`b2853f13`，
+「Release: FilmCraft v0.21.1」hotfix，2026-12-06 打 tag、GitHub Releases 2026-12-07 正式发布，
+draft=False / prerelease=False）；`origin/main` 领先该 tag 2024 提交（含未发布的
+`port/ui-framework` 大迁移 PR #5581），但 main 的 workspace 版本仍为 0.21.1、tag 完全包含于
+main，不构成 §24.1 的同号分叉，按清单默认取最新正式版 tag。v0.21.0→v0.21.1 跨度极小：
+**11 文件、+344/−65**，为 media 相对路径解析修复（#5568：`doc_path.rs` 为主，工程保存
+各相对 media 路径的绝对路径并回退）。
+
+- **依赖 rev 零变化**：上游 workspace `Cargo.toml` 仅 version bump（0.21.0→0.21.1），
+  egui 家族 rev 仍 `f502528…`、craft-libs 仍 `a4db799…`/`33fb95c7…`、winit `a517b384…`、
+  wgpu-hal vendored `30.0.1` 均保留——§24.2 无需改适配层 patch。
+- **宿主缝零改动**：未触及关窗机制（`framework::close_path`/`embed::logic`）、`Services` trait、
+  `HostHooks`；单 ABI `cargo check` 通过即证签名兼容（§27.4）。
+- **版本号**：`versionName` `0.21.1`、`versionCode` `2101`（`major×10000+minor×100+patch`，
+  大于旧值 2100，`hdc install -r -d` 可覆盖并保留沙箱数据）。
+- **验收**：锁刷新后旧 egui rev `6d518fc` 归零、`f502528`×13、`a4db799`×52、
+  `raw-window-handle` 单一 `0.6.2`；单 ABI check 全绿（`filmcraft-hmos v0.21.1`）。
+  双 ABI release、`assembleHap`、真机回归结果待补记。
+
+> 依据：「§23.1/§24.1 最新版本判定三查」「§24.2 rev 变→先改适配层再刷锁」，
+> *craft-鸿蒙移植通用检查清单.md*, 本地工作区 `C:/Users/mingh/WorkBuddy/2026-11-01-23-18-01/`,
+> 8 Dec. 2026.
 
 ---
 
